@@ -1,0 +1,337 @@
+{% extends "base_sidebar.html" %}
+{% block content %}
+<style>
+    /* Input pecahan */
+    .frac-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .frac-input {
+        width: 110px;
+        padding: 0.5rem 0.6rem;
+        border: 1.5px solid var(--border-light);
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        font-family: monospace;
+        transition: var(--transition-base);
+        text-align: center;
+    }
+    .frac-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+    .frac-input.valid {
+        border-color: var(--success);
+        background: #ECFDF5;
+    }
+    .frac-input.invalid {
+        border-color: var(--danger);
+        background: #FEF2F2;
+    }
+
+    /* Tombol cepat */
+    .quick-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        max-width: 320px;
+    }
+    .qb {
+        padding: 4px 8px;
+        border: 1px solid var(--border-light);
+        border-radius: var(--radius-sm);
+        font-size: 0.75rem;
+        cursor: pointer;
+        background: #F1F5F9;
+        color: var(--text-secondary);
+        transition: var(--transition-fast);
+        font-family: monospace;
+        white-space: nowrap;
+    }
+    .qb:hover {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    /* Reciprocal badge */
+    .recip-badge {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        min-width: 70px;
+        font-family: monospace;
+        padding-left: 4px;
+    }
+    .recip-badge.ok {
+        color: var(--success);
+        font-weight: 600;
+    }
+
+    .kriteria-card {
+        margin-bottom: 1.5rem;
+        border-left: 4px solid var(--primary);
+    }
+
+    /* Legend skala */
+    .scale-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.6rem;
+    }
+    .scale-chip {
+        padding: 4px 10px;
+        border-radius: var(--radius-full);
+        font-size: 0.75rem;
+        background: #E0E7FF;
+        color: var(--primary);
+        font-family: monospace;
+    }
+
+    /* Responsif bobot kriteria */
+    @media (max-width: 768px) {
+        .kriteria-weights {
+            flex-direction: column !important;
+        }
+        .kriteria-weights > div {
+            min-width: 100% !important;
+        }
+    }
+</style>
+
+<!-- STEP INDICATOR -->
+<div class="step-indicator">
+    <div class="step-item completed">
+        <div class="step-circle">✓</div>
+        <span class="step-label">Jumlah</span>
+    </div>
+    <div class="step-item completed">
+        <div class="step-circle">✓</div>
+        <span class="step-label">Nama</span>
+    </div>
+    <div class="step-item active">
+        <div class="step-circle">3</div>
+        <span class="step-label">Perbandingan</span>
+    </div>
+    <div class="step-item">
+        <div class="step-circle">4</div>
+        <span class="step-label">Hasil</span>
+    </div>
+</div>
+
+<div class="card">
+    <h2 style="margin-bottom: 0.5rem;">Langkah 3: Tabel Perbandingan Alternatif</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 1.25rem;">
+        Bandingkan setiap pasang alternatif untuk masing-masing kriteria.
+        Input mendukung <strong>bilangan bulat</strong>, <strong>desimal</strong>, maupun <strong>pecahan</strong> (contoh: <code>1/3</code>, <code>1/5</code>).
+    </p>
+
+    {% if error %}
+    <div class="alert alert-danger">
+        <i class="ph ph-x-circle alert-icon"></i>
+        <div>{{ error }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Info Bobot Kriteria -->
+    <div class="alert alert-info">
+        <div>
+            <strong>Bobot Kriteria (Ditetapkan):</strong>
+            <div class="kriteria-weights" style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; justify-content: flex-start;">
+                {% for i in range(nama_kriteria|length) %}
+                <div style="background: white; border-radius: var(--radius-md); padding: 0.75rem; text-align: center; border-top: 3px solid var(--primary); min-width: 140px;">
+                    <div style="font-size: 0.78rem; color: var(--text-muted);">{{ nama_kriteria[i] }}</div>
+                    <div style="font-size: 1.125rem; font-weight: 700; color: var(--primary);">{{ "%.4f"|format(weights[i]) }}</div>
+                    <div style="font-size: 0.72rem; color: var(--text-light);">{{ "%.1f"|format(weights[i]*100) }}%</div>
+                </div>
+                {% endfor %}
+            </div>
+            <div style="margin-top: 0.75rem; font-size: 0.875rem;">
+                CR Kriteria: <strong>{{ "%.4f"|format(CR) }}</strong>
+                {% if CR <= 0.1 %}<span style="color: var(--success);"><i class="ph ph-check-circle"></i> Konsisten</span>
+                {% else %}<span style="color: var(--danger);"><i class="ph ph-x-circle"></i> Tidak Konsisten</span>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Panduan Input -->
+    <details style="margin-bottom: 1.25rem;" open>
+        <summary style="cursor: pointer; font-weight: 600; color: var(--primary); user-select: none; padding: 0.5rem 0;">
+            Panduan Input & Skala Saaty
+        </summary>
+        <div style="margin-top: 0.75rem; background: #F8FAFC; border-radius: var(--radius-lg); padding: 1.25rem;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.75rem;">
+                <div>
+                    <strong style="font-size: 0.875rem;">Format yang diterima:</strong>
+                    <ul style="font-size: 0.8125rem; color: var(--text-secondary); margin: 0.4rem 0 0 1rem; line-height: 1.8;">
+                        <li><code>3</code> → bilangan bulat</li>
+                        <li><code>2.5</code> → desimal</li>
+                        <li><code>1/3</code> → pecahan (A kurang penting)</li>
+                        <li><code>1/5</code> → pecahan (A jauh kurang penting)</li>
+                    </ul>
+                </div>
+                <div>
+                    <strong style="font-size: 0.875rem;">Skala Saaty:</strong>
+                    <div class="scale-legend">
+                        <span class="scale-chip">1 = sama</span>
+                        <span class="scale-chip">3 = sedikit lebih</span>
+                        <span class="scale-chip">5 = lebih penting</span>
+                        <span class="scale-chip">7 = sangat lebih</span>
+                        <span class="scale-chip">9 = mutlak</span>
+                        <span class="scale-chip">1/3 = sedikit kurang</span>
+                        <span class="scale-chip">1/5 = kurang penting</span>
+                        <span class="scale-chip">1/7 = sangat kurang</span>
+                        <span class="scale-chip">1/9 = mutlak kurang</span>
+                    </div>
+                </div>
+            </div>
+            <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 0;">
+                💡 Gunakan tombol cepat di setiap baris untuk mengisi nilai Saaty secara instan.
+                Nilai resiprokal akan terhitung otomatis.
+            </p>
+        </div>
+    </details>
+
+    <form method="post" id="matrixForm">
+        {% for c in range(k) %}
+        <div class="card kriteria-card">
+            <h3 style="color: var(--primary); margin-bottom: 1rem;">
+                Kriteria {{ c+1 }}: {{ nama_kriteria[c] }}
+                <span style="font-size: 0.8rem; font-weight: 400; color: var(--text-muted);">
+                    (Bobot: {{ "%.4f"|format(weights[c]) }})
+                </span>
+            </h3>
+            <div class="table-wrapper">
+                <table style="font-size: 0.875rem;">
+                    <thead>
+                        <tr>
+                            <th>Alternatif A</th>
+                            <th style="text-align: center; width: 30px;">vs</th>
+                            <th>Alternatif B</th>
+                            <th>Nilai (A vs B)</th>
+                            <th>Pilih Cepat</th>
+                            <th>Resiprokal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in range(a) %}
+                            {% for j in range(i+1, a) %}
+                            {% set fid = "alt_m_%d_%d_%d"|format(c,i,j) %}
+                            {% set prefill = raw_inputs.get(fid, '') %}
+                            <tr>
+                                <td><strong>{{ nama_alt[i] }}</strong></td>
+                                <td style="text-align: center; color: var(--text-light); font-size: 0.9rem;">vs</td>
+                                <td><strong>{{ nama_alt[j] }}</strong></td>
+                                <td>
+                                    <div class="frac-wrap">
+                                        <input type="text"
+                                               class="frac-input"
+                                               name="{{ fid }}"
+                                               id="{{ fid }}"
+                                               value="{{ prefill }}"
+                                               placeholder="mis: 3 atau 1/3"
+                                               autocomplete="off"
+                                               oninput="onFracInput(this, '{{ fid }}_recip')">
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="quick-btns">
+                                        {% for v in ['9','7','5','3','2','1','1/2','1/3','1/5','1/7','1/9'] %}
+                                        <button type="button" class="qb"
+                                            onclick="setVal('{{ fid }}','{{ v }}')">{{ v }}</button>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="recip-badge" id="{{ fid }}_recip">
+                                        {% if prefill %}—{% else %}—{% endif %}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="alert alert-success">
+            <i class="ph ph-check-circle alert-icon"></i>
+            <div>
+                Setelah klik <strong>"Hitung & Analisis"</strong>, sistem akan menghitung AHP dan menyimpan hasilnya ke Riwayat secara otomatis.
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn btn-success"><i class="ph ph-calculator" style="margin-right: 0.5rem;"></i> Hitung &amp; Analisis →</button>
+            <a href="{{ url_for('alternatif_input') }}" class="btn btn-secondary">← Kembali</a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Fungsi parsing pecahan (mirror dari Python)
+function parseFrac(val) {
+    val = val.trim();
+    if (!val) return null;
+    if (val.includes('/')) {
+        const parts = val.split('/');
+        if (parts.length !== 2) return null;
+        const num = parseFloat(parts[0].trim());
+        const den = parseFloat(parts[1].trim());
+        if (isNaN(num) || isNaN(den) || den === 0) return null;
+        return num / den;
+    }
+    const f = parseFloat(val);
+    return isNaN(f) ? null : f;
+}
+
+function formatRecip(v) {
+    if (v === null || v <= 0) return '—';
+    const r = 1 / v;
+    // Tampilkan sebagai pecahan jika mendekati 1/n
+    for (let n = 2; n <= 9; n++) {
+        if (Math.abs(r - 1/n) < 0.001) return `1/${n}`;
+    }
+    return r.toFixed(4);
+}
+
+function onFracInput(el, recipId) {
+    const v = parseFrac(el.value);
+    const recipEl = document.getElementById(recipId);
+    if (el.value.trim() === '') {
+        el.classList.remove('valid','invalid');
+        recipEl.textContent = '—';
+        recipEl.className = 'recip-badge';
+    } else if (v !== null && v > 0) {
+        el.classList.remove('invalid');
+        el.classList.add('valid');
+        recipEl.textContent = formatRecip(v);
+        recipEl.className = 'recip-badge ok';
+    } else {
+        el.classList.remove('valid');
+        el.classList.add('invalid');
+        recipEl.textContent = '✘ tidak valid';
+        recipEl.className = 'recip-badge';
+        recipEl.style.color = '#EF4444';
+    }
+}
+
+function setVal(fieldId, val) {
+    const el = document.getElementById(fieldId);
+    el.value = val;
+    onFracInput(el, fieldId + '_recip');
+    el.focus();
+}
+
+// Init: hitung resiprokal untuk nilai yang sudah ter-prefill (saat error)
+document.querySelectorAll('.frac-input').forEach(el => {
+    if (el.value.trim()) {
+        onFracInput(el, el.id + '_recip');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penilaian Alternatif</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='base.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-dark: #4338CA;
+            --primary-light: #818CF8;
+            --secondary: #7C3AED;
+            --secondary-dark: #6D28D9;
+            --accent: #06B6D4;
+            --success: #10B981;
+            --success-dark: #059669;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --danger-dark: #DC2626;
+            --background: #F8FAFC;
+            --surface: #FFFFFF;
+            --sidebar: #1E1B4B;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --border: #E2E8F0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 2.5rem 0;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .form-header h1 {
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            position: relative;
+        }
+
+        .form-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1rem;
+            margin-top: 0.5rem;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .weights-info {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .weights-info h3 {
+            color: var(--text-primary);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .weights-info p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .weights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .weight-item {
+            background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border-top: 3px solid var(--primary);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .weight-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .weight-label {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .weight-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .weight-percent {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .form-card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .form-card h2 {
+            margin-top: 0;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .form-card > p {
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--surface);
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 0.75rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        tr:hover td {
+            background-color: #F8FAFC;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            text-align: center;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        input[type="text"][readonly], input[type="number"][readonly] {
+            background: #F1F5F9;
+            color: var(--text-secondary);
+            cursor: not-allowed;
+        }
+
+        input[type="number"].invalid {
+            border-color: var(--danger);
+            background-color: #FEF2F2;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+            color: white;
+            border: none;
+            padding: 0.875rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px -1px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #64748B 0%, #475569 100%);
+            color: white;
+            border: none;
+            padding: 0.875rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 6px -1px rgba(100, 116, 139, 0.3);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px -1px rgba(100, 116, 139, 0.4);
+        }
+
+        .error-box {
+            background: #FEF2F2;
+            border: 1px solid var(--danger);
+            color: var(--danger-dark);
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        footer {
+            background: var(--sidebar);
+            padding: 2rem;
+            text-align: center;
+            margin-top: 3rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        footer p {
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .form-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .weights-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn-success, .btn-secondary {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="form-header">
+        <div class="container">
+            <h1>Penilaian Alternatif</h1>
+            <p style="color: #eeeaea;">Berikan skor untuk setiap alternatif pada setiap kriteria</p>
+        </div>
+    </div>
+
+    <main class="container">
+        {% if error %}
+        <div class="error-box">❌ {{ error }}</div>
+        {% endif %}
+
+        <div class="weights-info">
+            <h3>Bobot Kriteria (Dari Analisis AHP)</h3>
+            <p>Bobot di bawah ini akan digunakan untuk menghitung skor final alternatif:</p>
+            <div class="weights-grid">
+            {% for i in range(nama_kriteria|length) %}
+                <div class="weight-item">
+                    <div class="weight-label">{{ nama_kriteria[i] }}</div>
+                    <div class="weight-value">{{ "%.4f"|format(weights[i]) }}</div>
+                    <div class="weight-percent">
+                        ({{ "%.2f"|format(weights[i] * 100) }}%)
+                    </div>
+                </div>
+            {% endfor %}
+            </div>
+        </div>
+
+        <div class="form-card">
+            <h2>Input Nilai Alternatif</h2>
+            <p>Masukkan nilai/skor untuk setiap alternatif. Nilai harus positif dan tidak boleh 0.</p>
+
+            <form method="post" action="/hasil" onsubmit="return validateForm()">
+                <input type="hidden" name="k" value="{{k}}">
+                <input type="hidden" name="a" value="{{a}}">
+                <input type="hidden" name="CR" value="{{CR}}">
+
+                {% for i in range(k) %}
+                <input type="hidden" name="w_{{i}}" value="{{ "%.6f"|format(weights[i]) }}">
+                {% endfor %}
+
+                {% for i in range(k) %}
+                <input type="hidden" name="nama_k_{{i}}" value="{{nama_kriteria[i]}}">
+                {% endfor %}
+
+                <div class="form-card">
+                    <h2>Nama Alternatif</h2>
+                    <p>Masukkan nama alternatif terlebih dahulu agar setiap matriks perbandingan mudah dibaca.</p>
+                    <div class="table-wrapper">
+                        <table>
+                            <tr>
+                                <th>Alternatif</th>
+                                <th>Nama</th>
+                            </tr>
+                            {% for i in range(a) %}
+                            <tr>
+                                <td style="font-weight: 600;">Alternatif {{ i + 1 }}</td>
+                                <td>
+                                    <input type="text" name="nama_{{i}}" placeholder="Nama Alternatif {{ i + 1 }}" required>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </div>
+
+                {% for c in range(k) %}
+                <div class="form-card">
+                    <h2>Matriks Perbandingan Alternatif untuk Kriteria "{{ nama_kriteria[c] }}"</h2>
+                    <p>Isi hanya sel atas-diagonal. Sel bawah berisi nilai kebalikan otomatis.</p>
+                    <div class="table-wrapper">
+                        <table>
+                            <tr>
+                                <th></th>
+                                {% for i in range(a) %}
+                                <th>Alt {{ i + 1 }}</th>
+                                {% endfor %}
+                            </tr>
+                            {% for i in range(a) %}
+                            <tr>
+                                <th>Alt {{ i + 1 }}</th>
+                                {% for j in range(a) %}
+                                <td>
+                                    {% if i == j %}
+                                    <input type="text" value="1" readonly>
+                                    {% elif j > i %}
+                                    <input type="text" name="alt_m_{{c}}_{{i}}_{{j}}" class="pairwise-input" data-crit="{{c}}" data-row="{{i}}" data-col="{{j}}" placeholder="1" required>
+                                    {% else %}
+                                    <input type="text" name="alt_m_{{c}}_{{i}}_{{j}}" class="pairwise-output" data-crit="{{c}}" data-row="{{i}}" data-col="{{j}}" readonly>
+                                    {% endif %}
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="button-group">
+                    <button type="submit" class="btn-success">Hitung Ranking</button>
+                    <a href="/" class="btn-secondary">Kembali</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 SPK AHP System | Powered by Analytic Hierarchy Process</p>
+    </footer>
+
+    <script>
+        function parsePairwiseValue(raw) {
+            const value = raw.trim();
+            if (value === '') {
+                return null;
+            }
+            if (value.includes('/')) {
+                const parts = value.split('/').map(part => part.trim());
+                if (parts.length === 2 && parts[0] !== '' && parts[1] !== '') {
+                    const num = parseFloat(parts[0]);
+                    const den = parseFloat(parts[1]);
+                    if (!isNaN(num) && !isNaN(den) && den !== 0) {
+                        return num / den;
+                    }
+                }
+                return NaN;
+            }
+            return parseFloat(value);
+        }
+
+        function validateForm() {
+            const nameFields = document.querySelectorAll('input[name^="nama_"]:not([name^="nama_k_"])');
+            for (const field of nameFields) {
+                if (!field.value || field.value.trim() === '') {
+                    field.classList.add('invalid');
+                    alert('❌ Semua nama alternatif harus diisi!');
+                    return false;
+                }
+                field.classList.remove('invalid');
+            }
+
+            const pairwiseInputs = document.querySelectorAll('.pairwise-input');
+            for (const field of pairwiseInputs) {
+                const parsed = parsePairwiseValue(field.value || '');
+                if (parsed === null || isNaN(parsed) || parsed <= 0) {
+                    field.classList.add('invalid');
+                    alert('❌ Semua nilai perbandingan alternatif harus diisi dengan angka positif atau pecahan yang valid!');
+                    return false;
+                }
+                const minSaaty = 1 / 9;
+                const maxSaaty = 9;
+                if (parsed < minSaaty || parsed > maxSaaty) {
+                    field.classList.add('invalid');
+                    alert('❌ Nilai perbandingan alternatif harus di antara 1/9 dan 9.');
+                    return false;
+                }
+                field.classList.remove('invalid');
+            }
+
+            return true;
+        }
+
+        function updateReciprocal(input) {
+            const value = input.value.trim();
+            const crit = input.dataset.crit;
+            const row = input.dataset.row;
+            const col = input.dataset.col;
+            const reciprocal = document.querySelector(
+                `.pairwise-output[data-crit="${crit}"][data-row="${col}"][data-col="${row}"]`
+            );
+            if (!reciprocal) {
+                return;
+            }
+            if (!value) {
+                reciprocal.value = '';
+                return;
+            }
+            const parsed = parsePairwiseValue(value);
+            if (isNaN(parsed) || parsed === 0) {
+                reciprocal.value = '';
+                return;
+            }
+            reciprocal.value = (1 / parsed).toFixed(4);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.pairwise-input').forEach(input => {
+                input.addEventListener('input', () => updateReciprocal(input));
+            });
+        });
+    </script>
+</body>
+</html>

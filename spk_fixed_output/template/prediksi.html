@@ -1,0 +1,67 @@
+{% extends "base_sidebar.html" %}
+{% block content %}
+<div class="card">
+    <h2 style="margin-bottom: 0.5rem;"><i class="ph ph-table" style="margin-right: 0.5rem;"></i> Tabel Prediksi</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+        Riwayat semua prediksi/keputusan yang telah disimpan ke database.
+    </p>
+
+    {% if error %}
+    <div class="alert alert-danger">
+        <i class="ph ph-x-circle alert-icon"></i>
+        <div>{{ error }}</div>
+    </div>
+    {% endif %}
+
+    {% if data %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Banyak Alternatif</th>
+                    <th>Nama Alternatif</th>
+                    <th>Bobot Alternatif</th>
+                    <th>Hasil Keputusan</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td><strong>#{{ row.id }}</strong></td>
+                    <td style="text-align: center;">{{ row.banyak_alternatif }}</td>
+                    <td>
+                        <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.875rem; list-style-type: disc;">
+                        {% for n in row.nama_alternatif %}
+                            <li>{{ n }}</li>
+                        {% endfor %}
+                        </ul>
+                    </td>
+                    <td>
+                        <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.875rem; list-style-type: disc;">
+                        {% for b in row.bobot_alternatif %}
+                            <li>{{ "%.4f"|format(b) }}</li>
+                        {% endfor %}
+                        </ul>
+                    </td>
+                    <td>
+                        <ol style="margin: 0; padding-left: 1.25rem; font-size: 0.875rem;">
+                        {% for item in row.hasil_keputusan %}
+                            <li><strong>{{ item[0] }}</strong> ({{ "%.4f"|format(item[1]) }})</li>
+                        {% endfor %}
+                        </ol>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem 2rem; color: var(--text-muted);">
+        <div style="font-size: 4rem; margin-bottom: 1.25rem;">🗄️</div>
+        <p style="margin-bottom: 1rem;">Belum ada data prediksi tersimpan.</p>
+        <a href="{{ url_for('alternatif_input') }}" class="btn btn-primary" style="margin-top: 0.5rem;">Mulai Analisis</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

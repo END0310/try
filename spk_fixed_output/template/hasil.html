@@ -1,0 +1,141 @@
+{% extends "base_sidebar.html" %}
+{% block content %}
+<style>
+    .ranking-badge {
+        display: inline-flex; 
+        align-items: center; 
+        justify-content: center;
+        width: 32px; 
+        height: 32px; 
+        border-radius: 50%; 
+        background: var(--primary);
+        color: white; 
+        font-weight: 700; 
+        font-size: 0.875rem;
+    }
+    .rank-1 .ranking-badge { background: linear-gradient(135deg, #F59E0B, #D97706); }
+    .rank-2 .ranking-badge { background: linear-gradient(135deg, #6B7280, #4B5563); }
+    .rank-3 .ranking-badge { background: linear-gradient(135deg, #92400E, #78350F); }
+    .highlight-row { background: #ECFDF5 !important; }
+</style>
+
+<!-- STEP INDICATOR -->
+<div class="step-indicator">
+    <div class="step-item completed">
+        <div class="step-circle">✓</div>
+        <span class="step-label">Jumlah</span>
+    </div>
+    <div class="step-item completed">
+        <div class="step-circle">✓</div>
+        <span class="step-label">Nama</span>
+    </div>
+    <div class="step-item completed">
+        <div class="step-circle">✓</div>
+        <span class="step-label">Perbandingan</span>
+    </div>
+    <div class="step-item active">
+        <div class="step-circle">4</div>
+        <span class="step-label">Hasil</span>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger">
+    <i class="ph ph-x-circle alert-icon"></i>
+    <div>{{ error }}</div>
+</div>
+{% else %}
+
+<div class="alert alert-success">
+    <i class="ph ph-check-circle alert-icon"></i>
+    <div><strong>Analisis selesai!</strong> Hasil telah otomatis tersimpan ke Riwayat Analisis.</div>
+</div>
+
+<!-- SUMMARY -->
+<div class="card">
+    <h2 style="margin-bottom: 1.25rem;"><i class="ph ph-clipboard-text" style="margin-right: 0.5rem;"></i> Ringkasan Analisis</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+        <div style="background: #EEF2FF; border-radius: var(--radius-lg); padding: 1.25rem; text-align: center; border-top: 3px solid var(--primary);">
+            <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">{{ nama_kriteria|length }}</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary);">Total Kriteria</div>
+        </div>
+        <div style="background: #ECFDF5; border-radius: var(--radius-lg); padding: 1.25rem; text-align: center; border-top: 3px solid var(--success);">
+            <div style="font-size: 2rem; font-weight: 700; color: var(--success);">{{ ranking|length }}</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary);">Total Alternatif</div>
+        </div>
+        <div style="background: {{ '#ECFDF5' if CR <= 0.1 else '#FEF2FF' }}; border-radius: var(--radius-lg); padding: 1.25rem; text-align: center; border-top: 3px solid {{ '#10B981' if CR <= 0.1 else '#EF4444' }};">
+            <div style="font-size: 2rem; font-weight: 700; color: {{ '#10B981' if CR <= 0.1 else '#EF4444' }};">{{ "%.4f"|format(CR) }}</div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary);">CR <i class="ph ph-{{ 'check-circle' if CR <= 0.1 else 'x-circle' }}" style="margin-right: 0.25rem;"></i>{{ 'Konsisten' if CR <= 0.1 else 'Tidak Konsisten' }}</div>
+        </div>
+        <div style="background: #FEF3C7; border-radius: var(--radius-lg); padding: 1.25rem; text-align: center; border-top: 3px solid var(--warning); overflow: hidden;">
+            <div style="font-size: 1.125rem; font-weight: 700; color: var(--warning); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                {{ ranking[0][0] if ranking else '-' }}
+            </div>
+            <div style="font-size: 0.875rem; color: var(--text-secondary);"><i class="ph ph-trophy" style="color: var(--warning); margin-right: 0.25rem;"></i>Alternatif Terbaik</div>
+        </div>
+    </div>
+
+    <h3 style="margin-bottom: 1rem;"><i class="ph ph-chart-pie-slice" style="margin-right: 0.5rem;"></i> Bobot Kriteria</h3>
+    <div class="table-wrapper">
+        <table>
+            <thead><tr><th>#</th><th>Kriteria</th><th>Bobot</th><th>Persentase</th></tr></thead>
+            <tbody>
+                {% for i in range(nama_kriteria|length) %}
+                <tr>
+                    <td>{{ i+1 }}</td>
+                    <td><strong>{{ nama_kriteria[i] }}</strong></td>
+                    <td>{{ "%.6f"|format(weights[i]) }}</td>
+                    <td><strong>{{ "%.2f"|format(weights[i]*100) }}%</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- RANKING -->
+<div class="card">
+    <h3 style="margin-bottom: 1rem;">🏆 Ranking Alternatif</h3>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr><th>Rank</th><th>Alternatif</th><th>Score</th><th>Persentase</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for nama, skor in ranking %}
+                <tr class="{{ 'highlight-row rank-' ~ loop.index }}">
+                    <td><span class="ranking-badge">{{ loop.index }}</span></td>
+                    <td><strong>{{ nama }}</strong></td>
+                    <td>{{ "%.6f"|format(skor) }}</td>
+                    <td><strong>{{ "%.2f"|format(skor*100) }}%</strong></td>
+                    <td>
+                        {% if loop.index == 1 %}<i class="ph ph-medal" style="color: gold;"></i> Prioritas Utama
+                        {% elif loop.index == 2 %}<i class="ph ph-medal" style="color: silver;"></i> Prioritas Kedua
+                        {% elif loop.index == 3 %}<i class="ph ph-medal" style="color: #CD7F32;"></i> Prioritas Ketiga
+                        {% else %}Rank {{ loop.index }}{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div style="background: #ECFDF5; border-radius: var(--radius-md); padding: 1rem; margin-top: 1.25rem; text-align: center; color: var(--success);">
+        <strong>Total Score: {{ "%.4f"|format(total_score) }}</strong> — Semua alternatif tercakup <i class="ph ph-check-circle" style="color: var(--success);"></i>
+    </div>
+</div>
+
+<!-- SAVED TO HISTORY NOTICE -->
+<div class="alert alert-info">
+    <i class="ph ph-floppy-disk alert-icon"></i>
+    <div><strong>Tersimpan Otomatis:</strong> Hasil analisis ini telah disimpan ke Riwayat Analisis. Klik <strong>"Lihat Riwayat"</strong> untuk melihat semua analisis yang pernah dilakukan.</div>
+</div>
+
+{% endif %}
+
+<div class="btn-group">
+    <a href="{{ url_for('dashboard_view') }}" class="btn btn-primary"><i class="ph ph-chart-bar" style="margin-right: 0.5rem;"></i> Lihat Dashboard Analytics</a>
+    <a href="{{ url_for('history') }}" class="btn btn-secondary"><i class="ph ph-clock-counter-clockwise" style="margin-right: 0.5rem;"></i> Lihat Riwayat</a>
+    <a href="{{ url_for('alternatif_input') }}" class="btn btn-secondary"><i class="ph ph-plus" style="margin-right: 0.5rem;"></i> Analisis Baru</a>
+    <button onclick="window.print()" class="btn btn-secondary"><i class="ph ph-printer" style="margin-right: 0.5rem;"></i> Cetak</button>
+</div>
+{% endblock %}

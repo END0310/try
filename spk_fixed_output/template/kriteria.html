@@ -1,0 +1,88 @@
+{% extends "base_sidebar.html" %}
+{% block content %}
+<style>
+    .criteria-grid { 
+        display: grid; 
+        gap: 1.25rem; 
+        margin: 1.5rem 0; 
+    }
+    .criteria-item { 
+        display: flex; 
+        align-items: center; 
+        gap: 1.25rem; 
+    }
+    .criteria-number {
+        background: linear-gradient(135deg, var(--secondary), var(--primary));
+        color: white; 
+        width: 48px; 
+        height: 48px; 
+        border-radius: 50%;
+        display: flex; 
+        align-items: center; 
+        justify-content: center;
+        font-weight: 700; 
+        font-size: 1.25rem; 
+        flex-shrink: 0;
+    }
+    .criteria-input { 
+        flex: 1; 
+    }
+    .criteria-input label { 
+        display: block; 
+        font-weight: 600; 
+        margin-bottom: 0.5rem; 
+        color: var(--text-primary); 
+    }
+    .criteria-input input {
+        width: 100%; 
+        padding: 0.75rem 1rem; 
+        border: 1.5px solid var(--border-light);
+        border-radius: var(--radius-md); 
+        font-size: 1rem; 
+        box-sizing: border-box; 
+        transition: var(--transition-base);
+    }
+    .criteria-input input:focus {
+        outline: none; 
+        border-color: var(--secondary); 
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+    }
+</style>
+
+<div class="card" style="max-width: 640px; margin: 0 auto;">
+    <h2 style="color: var(--secondary); margin-bottom: 0.5rem;">🎯 Masukkan Nama Kriteria</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Tentukan nama-nama kriteria yang digunakan untuk menilai alternatif.</p>
+
+    {% if error %}
+    <div class="alert alert-danger">
+        <i class="ph ph-x-circle alert-icon"></i>
+        <div>{{ error }}</div>
+    </div>
+    {% endif %}
+
+    <div class="alert alert-info" style="border-left-color: var(--secondary); background: #F5F3FF; color: var(--secondary);">
+        <i class="ph ph-lightbulb alert-icon"></i>
+        <div><strong>Petunjuk:</strong> Masukkan nama kriteria yang jelas dan unik. Contoh: Harga, Kualitas, Durabilitas, dsb.</div>
+    </div>
+
+    <form method="post">
+        <div class="criteria-grid">
+            {% for i in range(k) %}
+            <div class="criteria-item">
+                <div class="criteria-number">{{ i+1 }}</div>
+                <div class="criteria-input">
+                    <label for="k_{{ i }}">Kriteria {{ i+1 }}</label>
+                    <input type="text" id="k_{{ i }}" name="k_{{ i }}"
+                           placeholder="Misalnya: Harga, Kualitas…"
+                           required maxlength="50">
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="btn-group" style="justify-content: center;">
+            <button type="submit" class="btn btn-primary">Lanjut ke Matriks Perbandingan →</button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">← Kembali</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

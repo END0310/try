@@ -1,0 +1,87 @@
+{% extends "base_sidebar.html" %}
+{% block content %}
+<div class="hero">
+    <h1>SPK AHP</h1>
+    <p>Sistem Pendukung Keputusan dengan Metode Analytic Hierarchy Process</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">⚖️ Selamat Datang</h2>
+    </div>
+    <p style="margin-bottom: 1.5rem;">
+        Sistem ini membantu pengambilan keputusan menggunakan metode AHP dengan
+        <strong>4 kriteria tetap</strong> yang sudah dikonfigurasi untuk menentukan prioritas perbaikan alat laboratorium.
+    </p>
+    
+    <div class="grid grid-4" style="margin-bottom: 1.5rem;">
+        <div class="criterion-card" style="--stat-color: #1976d2;">
+            <div class="criterion-icon" style="background: linear-gradient(135deg, #E0E7FF 0%, #C7D2FE 100%); color: #4F46E5;">
+                <i class="ph ph-warning"></i>
+            </div>
+            <div class="criterion-content">
+                <div class="criterion-name">Tingkat Kerusakan</div>
+                <p class="text-small" style="margin: 0;">Seberapa parah kerusakan alat</p>
+            </div>
+        </div>
+        
+        <div class="criterion-card" style="--stat-color: #388e3c;">
+            <div class="criterion-icon" style="background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%); color: #10B981;">
+                <i class="ph ph-graduation-cap"></i>
+            </div>
+            <div class="criterion-content">
+                <div class="criterion-name">Dampak Akademik</div>
+                <p class="text-small" style="margin: 0;">Pengaruh terhadap belajar</p>
+            </div>
+        </div>
+        
+        <div class="criterion-card" style="--stat-color: #f57c00;">
+            <div class="criterion-icon" style="background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); color: #F59E0B;">
+                <i class="ph ph-arrows-clockwise"></i>
+            </div>
+            <div class="criterion-content">
+                <div class="criterion-name">Frekuensi Penggunaan</div>
+                <p class="text-small" style="margin: 0;">Seberapa sering digunakan</p>
+            </div>
+        </div>
+        
+        <div class="criterion-card" style="--stat-color: #e91e63;">
+            <div class="criterion-icon" style="background: linear-gradient(135deg, #FCE4EC 0%, #F8BBD9 100%); color: #EC4899;">
+                <i class="ph ph-currency-dollar"></i>
+            </div>
+            <div class="criterion-content">
+                <div class="criterion-name">Biaya Perbaikan</div>
+                <p class="text-small" style="margin: 0;">Estimasi biaya perbaikan</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="btn-group">
+        <a href="{{ url_for('alternatif_input') }}" class="btn btn-primary">Mulai Analisis →</a>
+        <a href="{{ url_for('history') }}" class="btn btn-secondary">Lihat Riwayat</a>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h3 class="card-title">Bagaimana AHP Bekerja?</h3>
+        <p>Metode Analytic Hierarchy Process (AHP) adalah teknik untuk mendukung pengambilan keputusan yang kompleks dengan:</p>
+        <ul style="margin-left: 1.25rem; color: var(--text-secondary);">
+            <li>Membandingkan kriteria secara berpasangan</li>
+            <li>Menghitung bobot relatif setiap kriteria</li>
+            <li>Menentukan prioritas alternatif berdasarkan bobot</li>
+            <li>Memvalidasi konsistensi perbandingan</li>
+        </ul>
+    </div>
+    
+    <div class="card">
+        <h3 class="card-title">Mulai Sekarang</h3>
+        <p>Langkah-langkah analisis AHP:</p>
+        <ol style="margin-left: 1.25rem; color: var(--text-secondary);">
+            <li><strong>Masukkan Alternatif</strong> - Tambah alat yang akan dievaluasi</li>
+            <li><strong>Perbandingan Alternatif</strong> - Bandingkan setiap pasang alternatif</li>
+            <li><strong>Lihat Hasil</strong> - Dapatkan ranking dan rekomendasi</li>
+        </ol>
+    </div>
+</div>
+{% endblock %}
